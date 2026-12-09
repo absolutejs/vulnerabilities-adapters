@@ -1,9 +1,9 @@
 {
   "name": "@absolutejs/vulnerabilities-ubuntu",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "description": "Canonical Ubuntu OSV advisory ingestion for AbsoluteJS vulnerability management.",
   "type": "module",
-  "license": "BSL-1.1",
+  "license": "BUSL-1.1",
   "author": "Alex Kahn",
   "repository": {
     "type": "git",

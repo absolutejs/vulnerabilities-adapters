@@ -1,9 +1,9 @@
 {
   "name": "@absolutejs/vulnerabilities-osv",
-  "version": "0.1.12",
+  "version": "0.1.13",
   "description": "Official OSV API ingestion and advisory normalization for AbsoluteJS vulnerability management.",
   "type": "module",
-  "license": "BSL-1.1",
+  "license": "BUSL-1.1",
   "author": "Alex Kahn",
   "repository": {
     "type": "git",

@@ -1,9 +1,9 @@
 {
   "name": "@absolutejs/vulnerabilities-kev",
-  "version": "0.1.9",
+  "version": "0.1.10",
   "description": "CISA Known Exploited Vulnerabilities catalog ingestion for AbsoluteJS.",
   "type": "module",
-  "license": "BSL-1.1",
+  "license": "BUSL-1.1",
   "author": "Alex Kahn",
   "repository": {
     "type": "git",
