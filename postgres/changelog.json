@@ -6,6 +6,68 @@
 			"changes": [
 				{
 					"kind": "fixed",
+					"summary": "Exported Drizzle table declarations are rebuilt with drizzle-orm 1.0.0-rc.6, so they are assignable to PgTable again under rc.5+ instead of failing consumer typechecks over the missing isAlias table config. Audited against the rc.5/rc.6 breaking changes: JSON writes already bind a text param cast with ::text::jsonb, and no RQB where, withReplicas, bun-sql codecs, raw execute result typing or moved exports are used, so no runtime changes were needed",
+					"symbols": [
+						"vulnerabilityCoreDrizzleSchema",
+						"vulnerabilityAlertDrizzleSchema",
+						"vulnerabilityAlertPolicyVersions",
+						"vulnerabilityAlertIncidents",
+						"vulnerabilityAlertEvents",
+						"vulnerabilityAlertDeliveries",
+						"vulnerabilityFeedSnapshots",
+						"vulnerabilityFeedRecords",
+						"vulnerabilityFeedSyncRuns",
+						"vulnerabilityFindings",
+						"vulnerabilityObservations",
+						"vulnerabilityRiskAssessments",
+						"vulnerabilityRemediationPlans",
+						"vulnerabilityRemediationExecutions",
+						"vulnerabilityRemediationVerifications",
+						"vulnerabilityVexDecisions",
+						"vulnerabilityVexApplications",
+						"vulnerabilityFeedLeases",
+						"createDrizzleVulnerabilityStore",
+						"createDrizzleVulnerabilityAlertStores"
+					]
+				},
+				{
+					"kind": "breaking",
+					"migration": {
+						"instruction": "Upgrade drizzle-orm (and drizzle-kit) to 1.0.0-rc.6 alongside this release.",
+						"manual": true
+					},
+					"summary": "Requires drizzle-orm >=1.0.0-rc.6 (peer floor raised from rc.4): the exported Drizzle tables, schema objects and stores are now typed against rc.6, whose table config carries the isAlias field",
+					"symbols": [
+						"vulnerabilityCoreDrizzleSchema",
+						"vulnerabilityAlertDrizzleSchema",
+						"vulnerabilityAlertPolicyVersions",
+						"vulnerabilityAlertIncidents",
+						"vulnerabilityAlertEvents",
+						"vulnerabilityAlertDeliveries",
+						"vulnerabilityFeedSnapshots",
+						"vulnerabilityFeedRecords",
+						"vulnerabilityFeedSyncRuns",
+						"vulnerabilityFindings",
+						"vulnerabilityObservations",
+						"vulnerabilityRiskAssessments",
+						"vulnerabilityRemediationPlans",
+						"vulnerabilityRemediationExecutions",
+						"vulnerabilityRemediationVerifications",
+						"vulnerabilityVexDecisions",
+						"vulnerabilityVexApplications",
+						"vulnerabilityFeedLeases",
+						"createDrizzleVulnerabilityStore",
+						"createDrizzleVulnerabilityAlertStores"
+					]
+				}
+			],
+			"date": "2026-12-10",
+			"version": "0.10.0"
+		},
+		{
+			"changes": [
+				{
+					"kind": "fixed",
 					"summary": "Builds its manifest with typebox 1.x, which @absolutejs/manifest 0.10 requires; with @sinclair/typebox, setting defaults (ensureSchema, tablePrefix) were skipped. Record validation now uses typebox 1.x, matching @absolutejs/vulnerabilities 0.17.6",
 					"symbols": [
 						"manifest"
