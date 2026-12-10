@@ -34,7 +34,8 @@ import {
   type VulnerabilityRiskAssessmentFilter,
   type VulnerabilityRiskAssessmentStore,
 } from "@absolutejs/vulnerabilities";
-import { Value } from "@sinclair/typebox/value";
+import type { TSchema } from "typebox";
+import { Value } from "typebox/value";
 import { and, desc, eq, lte, notInArray, or, sql } from "drizzle-orm";
 import {
   check,
@@ -69,11 +70,7 @@ const boundedLimit = (value: number | undefined, fallback = 100) => {
   return normalized;
 };
 
-const valid = <Value>(
-  schema: Parameters<typeof Value.Check>[0],
-  value: Value,
-  label: string,
-) => {
+const valid = <Value>(schema: TSchema, value: Value, label: string) => {
   if (!Value.Check(schema, value)) throw new Error(`${label} is invalid`);
   return value;
 };

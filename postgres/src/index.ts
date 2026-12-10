@@ -35,7 +35,7 @@ import {
   type VexFindingApplication,
   type VexFindingApplicationStore,
 } from "@absolutejs/vulnerabilities";
-import { Value } from "@sinclair/typebox/value";
+import { Value } from "typebox/value";
 import {
   createPostgresVulnerabilityAlertStores,
   vulnerabilityAlertPostgresSchemaSql,
