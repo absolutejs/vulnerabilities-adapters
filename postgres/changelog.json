@@ -6,6 +6,24 @@
 			"changes": [
 				{
 					"kind": "fixed",
+					"summary": "Health: a stored row that no longer decodes (findings, observations, risk, remediation, VEX, feed snapshots) reads as invalid; the caller's own invalid input stays a plain error",
+					"symbols": [
+						"createPostgresVulnerabilityStore",
+						"createDrizzleVulnerabilityStore"
+					]
+				},
+				{
+					"kind": "changed",
+					"summary": "Peer @absolutejs/vulnerabilities >=0.17.12 <0.18.0 for the /health failure hint; check:package checks formatting instead of rewriting it"
+				}
+			],
+			"date": "2026-12-22",
+			"version": "0.10.1"
+		},
+		{
+			"changes": [
+				{
+					"kind": "fixed",
 					"summary": "Exported Drizzle table declarations are rebuilt with drizzle-orm 1.0.0-rc.6, so they are assignable to PgTable again under rc.5+ instead of failing consumer typechecks over the missing isAlias table config. Audited against the rc.5/rc.6 breaking changes: JSON writes already bind a text param cast with ::text::jsonb, and no RQB where, withReplicas, bun-sql codecs, raw execute result typing or moved exports are used, so no runtime changes were needed",
 					"symbols": [
 						"vulnerabilityCoreDrizzleSchema",

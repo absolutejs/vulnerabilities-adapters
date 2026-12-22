@@ -36,6 +36,7 @@ import {
 } from "@absolutejs/vulnerabilities";
 import type { TSchema } from "typebox";
 import { Value } from "typebox/value";
+import { vulnerabilityFailure } from "@absolutejs/vulnerabilities/health";
 import { and, desc, eq, lte, notInArray, or, sql } from "drizzle-orm";
 import {
   check,
@@ -70,9 +71,14 @@ const boundedLimit = (value: number | undefined, fallback = 100) => {
   return normalized;
 };
 
+/* A stored row that no longer decodes is the database's data, not the
+ * caller's input: health reads it as invalid. */
 const valid = <Value>(schema: TSchema, value: Value, label: string) => {
-  if (!Value.Check(schema, value)) throw new Error(`${label} is invalid`);
-  return value;
+  if (Value.Check(schema, value)) return value;
+  const message = `${label} is invalid`;
+  throw label.startsWith("Stored ")
+    ? vulnerabilityFailure("invalid", message)
+    : new Error(message);
 };
 
 const iso = (value: Date) => value.toISOString();
