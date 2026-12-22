@@ -1,4 +1,5 @@
 import type { FeedAdapter, FeedRecord } from "@absolutejs/vulnerabilities";
+import { vulnerabilityFailure } from "@absolutejs/vulnerabilities/health";
 
 export const FIRST_EPSS_URL = "https://api.first.org/data/v1/epss";
 export const FIRST_EPSS_MAX_URL_LENGTH = 2_000;
@@ -112,6 +113,17 @@ export const batchEpssCves = (
   return batches;
 };
 
+/* Health: an HTTP failure carries its status, and an answer the feed can't
+ * use reads as invalid rather than as a plain error. */
+const httpFailure = (message: string, status: number) =>
+  Object.assign(new Error(message), { status });
+const unusable = (error: unknown) =>
+  vulnerabilityFailure(
+    "invalid",
+    error instanceof Error ? error.message : String(error),
+    { cause: error },
+  );
+
 export const createEpssAdapter = (options: {
   cves: readonly string[];
   date?: string;
@@ -134,14 +146,22 @@ export const createEpssAdapter = (options: {
           signal,
         });
         if (!response.ok)
-          throw new Error(
+          throw httpFailure(
             `FIRST EPSS fetch failed with HTTP ${response.status}`,
+            response.status,
           );
-        for (const score of normalizeEpssResponse(await response.json())) {
+        const body: unknown = await response.json();
+        let scores: ReturnType<typeof normalizeEpssResponse>;
+        try {
+          scores = normalizeEpssResponse(body);
+        } catch (error) {
+          throw unusable(error);
+        }
+        for (const score of scores) {
           if (!batch.includes(score.cve))
-            throw new Error(`EPSS returned unrequested CVE ${score.cve}`);
+            throw unusable(`EPSS returned unrequested CVE ${score.cve}`);
           if (byCve.has(score.cve))
-            throw new Error(`EPSS returned duplicate CVE ${score.cve}`);
+            throw unusable(`EPSS returned duplicate CVE ${score.cve}`);
           byCve.set(score.cve, score);
         }
       }

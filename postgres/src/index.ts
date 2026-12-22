@@ -36,6 +36,7 @@ import {
   type VexFindingApplicationStore,
 } from "@absolutejs/vulnerabilities";
 import { Value } from "typebox/value";
+import { vulnerabilityFailure } from "@absolutejs/vulnerabilities/health";
 import {
   createPostgresVulnerabilityAlertStores,
   vulnerabilityAlertPostgresSchemaSql,
@@ -123,12 +124,16 @@ const timestamp = (value: unknown, label: string) => {
   return new Date(value).toISOString();
 };
 
+/* A stored row that no longer decodes is the database's data, not the
+ * caller's input: health reads it as invalid. */
+const corrupt = (message: string) => vulnerabilityFailure("invalid", message);
+
 const json = <T>(value: unknown, label: string): T => {
   if (typeof value === "string") {
     try {
       return JSON.parse(value) as T;
     } catch {
-      throw new Error(`${label} must contain valid JSON`);
+      throw corrupt(`${label} must contain valid JSON`);
     }
   }
   return value as T;
@@ -576,7 +581,7 @@ export const createPostgresVulnerabilityStore = (
   const parseFinding = (value: unknown) => {
     const finding = json<ManagedVulnerabilityFinding>(value, "Managed finding");
     if (!Value.Check(ManagedVulnerabilityFindingSchema, finding))
-      throw new Error("Stored managed finding is invalid");
+      throw corrupt("Stored managed finding is invalid");
     return finding;
   };
 
@@ -617,7 +622,7 @@ export const createPostgresVulnerabilityStore = (
       "Vulnerability observation",
     );
     if (!Value.Check(VulnerabilityObservationSchema, observation))
-      throw new Error("Stored vulnerability observation is invalid");
+      throw corrupt("Stored vulnerability observation is invalid");
     return observation;
   };
 
@@ -701,7 +706,7 @@ export const createPostgresVulnerabilityStore = (
       "Vulnerability risk assessment",
     );
     if (!Value.Check(VulnerabilityRiskAssessmentSchema, assessment))
-      throw new Error("Stored vulnerability risk assessment is invalid");
+      throw corrupt("Stored vulnerability risk assessment is invalid");
     return assessment;
   };
 
@@ -781,7 +786,7 @@ export const createPostgresVulnerabilityStore = (
   const parseRemediationPlan = (value: unknown) => {
     const plan = json<RemediationPlan>(value, "Remediation plan");
     if (!Value.Check(RemediationPlanSchema, plan))
-      throw new Error("Stored remediation plan is invalid");
+      throw corrupt("Stored remediation plan is invalid");
     return plan;
   };
 
@@ -835,7 +840,7 @@ export const createPostgresVulnerabilityStore = (
       "Remediation execution",
     );
     if (!Value.Check(RemediationExecutionSchema, execution))
-      throw new Error("Stored remediation execution is invalid");
+      throw corrupt("Stored remediation execution is invalid");
     return execution;
   };
 
@@ -893,7 +898,7 @@ export const createPostgresVulnerabilityStore = (
       "Remediation verification",
     );
     if (!Value.Check(RemediationVerificationSchema, verification))
-      throw new Error("Stored remediation verification is invalid");
+      throw corrupt("Stored remediation verification is invalid");
     return verification;
   };
 
@@ -949,7 +954,7 @@ export const createPostgresVulnerabilityStore = (
   const parseVexDecision = (value: unknown) => {
     const decision = json<VexDecision>(value, "VEX decision");
     if (!Value.Check(VexDecisionSchema, decision))
-      throw new Error("Stored VEX decision is invalid");
+      throw corrupt("Stored VEX decision is invalid");
     return decision;
   };
 
@@ -1032,7 +1037,7 @@ export const createPostgresVulnerabilityStore = (
   const parseVexApplication = (value: unknown) => {
     const application = json<VexFindingApplication>(value, "VEX application");
     if (!Value.Check(VexFindingApplicationSchema, application))
-      throw new Error("Stored VEX application is invalid");
+      throw corrupt("Stored VEX application is invalid");
     return application;
   };
 

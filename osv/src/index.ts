@@ -4,6 +4,7 @@ import {
   type FeedRecord,
   type VulnerabilityAdvisory,
 } from "@absolutejs/vulnerabilities";
+import { vulnerabilityFailure } from "@absolutejs/vulnerabilities/health";
 
 export const OSV_API_URL = "https://api.osv.dev/v1";
 
@@ -303,6 +304,17 @@ const fetchWithRetry = async (
   }
 };
 
+/* Health: an HTTP failure carries its status, and an answer the feed can't
+ * use reads as invalid rather than as a plain error. */
+const httpFailure = (message: string, status: number) =>
+  Object.assign(new Error(message), { status });
+const unusable = (error: unknown) =>
+  vulnerabilityFailure(
+    "invalid",
+    error instanceof Error ? error.message : String(error),
+    { cause: error },
+  );
+
 export const createOsvAdapter = (options: {
   apiUrl?: string;
   fetch?: OsvFetch;
@@ -347,33 +359,38 @@ export const createOsvAdapter = (options: {
           signal,
         });
         if (!response.ok)
-          throw new Error(`OSV querybatch failed with HTTP ${response.status}`);
-        const payload = object(
-          await response.json(),
-          "OSV querybatch response",
-        );
-        if (
-          !Array.isArray(payload.results) ||
-          payload.results.length !== batch.length
-        )
-          throw new Error("OSV querybatch returned misaligned results");
-        payload.results.forEach((entry, index) => {
-          const result = object(entry, "OSV query result");
-          if (Array.isArray(result.vulns))
-            for (const item of result.vulns) {
-              const vulnerability = object(item, "OSV query vulnerability");
-              ids.add(text(vulnerability.id, "OSV vulnerability id"));
+          throw httpFailure(
+            `OSV querybatch failed with HTTP ${response.status}`,
+            response.status,
+          );
+        const body: unknown = await response.json();
+        try {
+          const payload = object(body, "OSV querybatch response");
+          if (
+            !Array.isArray(payload.results) ||
+            payload.results.length !== batch.length
+          )
+            throw new Error("OSV querybatch returned misaligned results");
+          payload.results.forEach((entry, index) => {
+            const result = object(entry, "OSV query result");
+            if (Array.isArray(result.vulns))
+              for (const item of result.vulns) {
+                const vulnerability = object(item, "OSV query vulnerability");
+                ids.add(text(vulnerability.id, "OSV vulnerability id"));
+              }
+            const pageToken = optionalText(result.next_page_token);
+            const source = batch[index];
+            if (pageToken && source) {
+              const pageKey = `${queryKey(source.query)}:${pageToken}`;
+              if (seenPages.has(pageKey))
+                throw new Error("OSV querybatch repeated a pagination token");
+              seenPages.add(pageKey);
+              pending.push({ pageToken, query: source.query });
             }
-          const pageToken = optionalText(result.next_page_token);
-          const source = batch[index];
-          if (pageToken && source) {
-            const pageKey = `${queryKey(source.query)}:${pageToken}`;
-            if (seenPages.has(pageKey))
-              throw new Error("OSV querybatch repeated a pagination token");
-            seenPages.add(pageKey);
-            pending.push({ pageToken, query: source.query });
-          }
-        });
+          });
+        } catch (error) {
+          throw unusable(error);
+        }
       }
 
       const records: FeedRecord<VulnerabilityAdvisory>[] = [];
@@ -383,12 +400,17 @@ export const createOsvAdapter = (options: {
           { signal },
         );
         if (!response.ok)
-          throw new Error(
+          throw httpFailure(
             `OSV advisory ${id} failed with HTTP ${response.status}`,
+            response.status,
           );
-        const value = normalizeOsvAdvisory(await response.json(), {
-          fetchedAt,
-        });
+        const advisory: unknown = await response.json();
+        let value: ReturnType<typeof normalizeOsvAdvisory>;
+        try {
+          value = normalizeOsvAdvisory(advisory, { fetchedAt });
+        } catch (error) {
+          throw unusable(error);
+        }
         records.push({ id: value.id, modifiedAt: value.modifiedAt, value });
       }
       const revision = records.reduce<string | null>(

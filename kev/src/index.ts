@@ -1,4 +1,5 @@
 import type { FeedAdapter, FeedRecord } from "@absolutejs/vulnerabilities";
+import { vulnerabilityFailure } from "@absolutejs/vulnerabilities/health";
 
 export const CISA_KEV_URL =
   "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json";
@@ -113,6 +114,17 @@ export const normalizeKevCatalog = (input: unknown): KevCatalog => {
   };
 };
 
+/* Health: an HTTP failure carries its status, and an answer the feed can't
+ * use reads as invalid rather than as a plain error. */
+const httpFailure = (message: string, status: number) =>
+  Object.assign(new Error(message), { status });
+const unusable = (error: unknown) =>
+  vulnerabilityFailure(
+    "invalid",
+    error instanceof Error ? error.message : String(error),
+    { cause: error },
+  );
+
 export const createKevAdapter = (
   options: {
     fetch?: KevFetch;
@@ -131,8 +143,17 @@ export const createKevAdapter = (
       const response = await fetcher(url, { headers, signal });
       if (response.status === 304) return { status: "not_modified" };
       if (!response.ok)
-        throw new Error(`CISA KEV fetch failed with HTTP ${response.status}`);
-      const catalog = normalizeKevCatalog(await response.json());
+        throw httpFailure(
+          `CISA KEV fetch failed with HTTP ${response.status}`,
+          response.status,
+        );
+      const body: unknown = await response.json();
+      let catalog: ReturnType<typeof normalizeKevCatalog>;
+      try {
+        catalog = normalizeKevCatalog(body);
+      } catch (error) {
+        throw unusable(error);
+      }
       const records: FeedRecord<KevEntry>[] = catalog.vulnerabilities.map(
         (value) => ({
           id: value.cveId,
