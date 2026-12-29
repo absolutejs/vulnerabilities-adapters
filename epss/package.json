@@ -1,6 +1,6 @@
 {
   "name": "@absolutejs/vulnerabilities-epss",
-  "version": "0.1.12",
+  "version": "0.1.13",
   "description": "FIRST EPSS probability and percentile ingestion for AbsoluteJS vulnerability prioritization.",
   "type": "module",
   "license": "BUSL-1.1",
@@ -32,7 +32,9 @@
           "@absolutejs/vulnerabilities/*"
         ]
       }
-    }
+    },
+    "doctorContract": 1,
+    "doctorHostChecks": true
   },
   "exports": {
     ".": {
@@ -43,14 +45,16 @@
       "types": "./dist/manifest.d.ts",
       "import": "./dist/manifest.js"
     },
-    "./manifest.json": "./dist/manifest.json"
+    "./manifest.json": "./dist/manifest.json",
+    "./diagnostics": "./diagnostics.mjs"
   },
   "files": [
     "CHANGELOG.md",
     "LICENSE",
     "README.md",
     "changelog.json",
-    "dist"
+    "dist",
+    "diagnostics.mjs"
   ],
   "scripts": {
     "format": "prettier --write \"./**/*.{ts,json,md}\"",

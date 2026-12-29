@@ -5,6 +5,16 @@
 		{
 			"changes": [
 				{
+					"kind": "added",
+					"summary": "Ship offline vulnerabilities-osv diagnostics through the ./diagnostics export for Doctor 0.147.0 and later."
+				}
+			],
+			"date": "2026-12-29",
+			"version": "0.1.16"
+		},
+		{
+			"changes": [
+				{
 					"kind": "fixed",
 					"summary": "Health: querybatch and advisory HTTP failures keep their status after the retries, and misaligned, malformed or repeated-page answers read as invalid",
 					"symbols": [

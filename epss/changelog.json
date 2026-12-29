@@ -5,6 +5,16 @@
 		{
 			"changes": [
 				{
+					"kind": "added",
+					"summary": "Ship offline vulnerabilities-epss diagnostics through the ./diagnostics export for Doctor 0.147.0 and later."
+				}
+			],
+			"date": "2026-12-29",
+			"version": "0.1.13"
+		},
+		{
+			"changes": [
+				{
 					"kind": "fixed",
 					"summary": "Health: an HTTP failure keeps its status, and an answer that doesn't validate or names CVEs not asked for reads as invalid",
 					"symbols": [
