@@ -1,6 +1,6 @@
 {
   "name": "@absolutejs/vulnerabilities-osv",
-  "version": "0.1.15",
+  "version": "0.1.16",
   "description": "Official OSV API ingestion and advisory normalization for AbsoluteJS vulnerability management.",
   "type": "module",
   "license": "BUSL-1.1",
@@ -34,7 +34,9 @@
           "@absolutejs/vulnerabilities/*"
         ]
       }
-    }
+    },
+    "doctorContract": 1,
+    "doctorHostChecks": true
   },
   "exports": {
     ".": {
@@ -45,14 +47,16 @@
       "types": "./dist/manifest.d.ts",
       "import": "./dist/manifest.js"
     },
-    "./manifest.json": "./dist/manifest.json"
+    "./manifest.json": "./dist/manifest.json",
+    "./diagnostics": "./diagnostics.mjs"
   },
   "files": [
     "CHANGELOG.md",
     "LICENSE",
     "README.md",
     "changelog.json",
-    "dist"
+    "dist",
+    "diagnostics.mjs"
   ],
   "scripts": {
     "format": "prettier --write \"./**/*.{ts,json,md}\"",
