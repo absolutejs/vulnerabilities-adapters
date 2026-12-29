@@ -10,7 +10,7 @@
     },
     "epss": {
       "name": "@absolutejs/vulnerabilities-epss",
-      "version": "0.1.12",
+      "version": "0.1.13",
       "dependencies": {
         "@absolutejs/manifest": "^0.10.0",
         "typebox": "^1.4.8",
@@ -28,7 +28,7 @@
     },
     "kev": {
       "name": "@absolutejs/vulnerabilities-kev",
-      "version": "0.1.12",
+      "version": "0.1.13",
       "dependencies": {
         "@absolutejs/manifest": "^0.10.0",
         "typebox": "^1.4.8",
@@ -46,7 +46,7 @@
     },
     "osv": {
       "name": "@absolutejs/vulnerabilities-osv",
-      "version": "0.1.15",
+      "version": "0.1.16",
       "dependencies": {
         "@absolutejs/manifest": "^0.10.0",
         "typebox": "^1.4.8",
@@ -85,7 +85,7 @@
     },
     "ubuntu": {
       "name": "@absolutejs/vulnerabilities-ubuntu",
-      "version": "0.1.10",
+      "version": "0.1.11",
       "dependencies": {
         "@absolutejs/manifest": "^0.10.0",
         "typebox": "^1.4.8",
@@ -144,5 +144,7 @@
     "typescript": ["typescript@5.9.3", "", { "bin": { "tsc": "bin/tsc", "tsserver": "bin/tsserver" } }, "sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw=="],
 
     "undici-types": ["undici-types@8.3.0", "", {}, "sha512-j375ScV60dom+YkPFIfTLcOiPxkN/buHz5GobjLhixFuANaNs3C9l4GmrWqejgXWJ7BbJcFYpTEUkS1Ge8bpZQ=="],
+
+    "@absolutejs/vulnerabilities-ubuntu/@absolutejs/vulnerabilities-osv": ["@absolutejs/vulnerabilities-osv@0.1.15", "", { "dependencies": { "@absolutejs/manifest": "^0.10.0", "typebox": "^1.4.8" }, "peerDependencies": { "@absolutejs/vulnerabilities": ">=0.17.12 <0.18.0" } }, "sha512-SkjQlcHAhCOkzzXIU/fGXTYV0UoSS6hTvPCjVvpss9tRXcQlsjXD/fCvIfMRDVtdW4QYy2VJG6piyD2SFNzt1g=="],
   }
 }
