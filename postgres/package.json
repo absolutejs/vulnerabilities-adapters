@@ -1,6 +1,6 @@
 {
   "name": "@absolutejs/vulnerabilities-postgres",
-  "version": "0.10.1",
+  "version": "0.10.2",
   "description": "Durable Postgres feeds, findings, alert incidents, policy history, delivery queues, remediation evidence, and risk assessments for AbsoluteJS vulnerability management.",
   "type": "module",
   "license": "BUSL-1.1",
@@ -45,7 +45,9 @@
         "range": ">=1.0.0-rc.6 <2",
         "tested": "1.0.0-rc.6"
       }
-    }
+    },
+    "doctorContract": 1,
+    "doctorHostChecks": true
   },
   "exports": {
     ".": {
@@ -56,14 +58,16 @@
       "types": "./dist/manifest.d.ts",
       "import": "./dist/manifest.js"
     },
-    "./manifest.json": "./dist/manifest.json"
+    "./manifest.json": "./dist/manifest.json",
+    "./diagnostics": "./diagnostics.mjs"
   },
   "files": [
     "CHANGELOG.md",
     "LICENSE",
     "README.md",
     "changelog.json",
-    "dist"
+    "dist",
+    "diagnostics.mjs"
   ],
   "scripts": {
     "format": "prettier --write \"./**/*.{ts,json,md}\"",
